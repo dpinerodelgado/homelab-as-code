@@ -1,0 +1,21 @@
+# NOTA: reconstruido a partir de la configuración operativa real (ver
+# compose/adguard/docker-compose.yml para la explicación de por qué).
+
+services:
+  uptimekuma:
+    image: louislam/uptime-kuma:latest
+    container_name: uptimekuma
+    volumes:
+      - uptimekuma_data:/app/data
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
+
+volumes:
+  uptimekuma_data:

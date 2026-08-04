@@ -1,0 +1,30 @@
+# NOTA: reconstruido a partir de la configuración operativa real (no es
+# una copia literal del fichero — este servicio se desplegó escribiendo
+# el compose directamente en el volumen de Portainer, al que no tengo
+# acceso de lectura sin sudo). Refleja fielmente cómo está desplegado.
+
+services:
+  adguardhome:
+    image: adguard/adguardhome
+    container_name: adguardhome
+    restart: unless-stopped
+    # Puerto 53 atado a la IP LAN, no a todas las interfaces: evita el
+    # conflicto con systemd-resolved del host (127.0.0.53), sin tener que
+    # tocar su configuración (necesitaría sudo). Ver docs/incidents/.
+    ports:
+      - "192.168.1.66:53:53/tcp"
+      - "192.168.1.66:53:53/udp"
+      - "3000:3000"
+    volumes:
+      - adguard_work:/opt/adguardhome/work
+      - adguard_conf:/opt/adguardhome/conf
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
+
+volumes:
+  adguard_work:
+  adguard_conf:

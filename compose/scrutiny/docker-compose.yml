@@ -1,0 +1,30 @@
+# NOTA: reconstruido a partir de la configuración operativa real (ver
+# compose/adguard/docker-compose.yml para la explicación de por qué).
+
+services:
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:master-omnibus
+    container_name: scrutiny
+    cap_add:
+      - SYS_RAWIO # discos SATA/USB
+      - SYS_ADMIN # NVMe
+    devices:
+      - /dev/sda   # WD Elements 18TB (vía puente USB, SAT)
+      - /dev/nvme0
+    volumes:
+      - scrutiny_config:/opt/scrutiny/config
+      - scrutiny_influxdb:/opt/scrutiny/influxdb
+      - /run/udev:/run/udev:ro
+    ports:
+      - "8081:8080" # 8080 lo usa qBittorrent
+    restart: unless-stopped
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
+
+volumes:
+  scrutiny_config:
+  scrutiny_influxdb:

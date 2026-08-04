@@ -1,0 +1,32 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    user: "${PUID}:${PGID}"
+    # Grupos del host para acceso a /dev/dri (transcoding por hardware,
+    # VAAPI/Quick Sync de la iGPU Intel UHD del i5-12450H).
+    group_add:
+      - "991" # grupo render del host
+      - "44"  # grupo video del host
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      - TZ=${TZ}
+    ports:
+      - "8096:8096" # temporal, hasta enrutar por NPM
+    volumes:
+      - /home/vasill/docker/jellyfin/config:/config
+      - /home/vasill/docker/jellyfin/cache:/cache
+      - /mnt/datos/Movies:/media/movies
+      - /mnt/datos/Series:/media/tvshows
+      - /mnt/datos/Music:/media/music
+      - /mnt/datos/Animación:/media/animacion
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

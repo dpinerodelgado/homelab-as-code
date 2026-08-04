@@ -1,0 +1,25 @@
+# NOTA: reconstruido a partir de la configuración operativa real (ver
+# compose/adguard/docker-compose.yml para la explicación de por qué).
+
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81" # panel de administración
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
+
+volumes:
+  npm_data:
+  npm_letsencrypt:

@@ -1,0 +1,46 @@
+services:
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:latest
+    container_name: tdarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - UMASK_SET=002
+      - serverIP=0.0.0.0
+      - serverPort=8266
+      - webUIPort=8265
+      - internalNode=true
+      - inContainer=true
+      - ffmpegVersion=6
+    ports:
+      - "8265:8265"
+      - "8266:8266"
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "991"
+      - "44"
+    # Volúmenes nombrados, no bind mounts: evita problemas de UID entre
+    # host y contenedor (ver docs/incidents/ — el bug de PUID/PGID en
+    # blanco al desplegar pegando YAML sin subir un .env real).
+    volumes:
+      - tdarr_server:/app/server
+      - tdarr_configs:/app/configs
+      - tdarr_logs:/app/logs
+      - /mnt/datos/Movies:/media/movies
+      - /mnt/datos/Series:/media/tvshows
+      - /mnt/datos/Animación:/media/animacion
+      - /mnt/datos/Downloads:/temp
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
+
+volumes:
+  tdarr_server:
+  tdarr_configs:
+  tdarr_logs:

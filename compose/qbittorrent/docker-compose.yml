@@ -1,0 +1,20 @@
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    # Comparte la red de red de Gluetun: todo su tráfico sale por la VPN.
+    # OJO: "container:gluetun", no "service:gluetun" — este último solo
+    # funciona si ambos servicios están en el MISMO fichero compose (ver
+    # docs/incidents/). No publica puertos ni red propios.
+    network_mode: "container:gluetun"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=8080
+    volumes:
+      - /home/vasill/docker/qbittorrent/config:/config
+      - /mnt/datos:/data
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"

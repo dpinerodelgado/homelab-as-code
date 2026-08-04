@@ -1,0 +1,22 @@
+services:
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    # El ISP bloquea por DNS los dominios de indexadores/piratería (ver
+    # docs/incidents/ para el detalle) — este DNS propio es necesario para
+    # que el Chromium interno de FlareSolverr los resuelva igualmente.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    environment:
+      - LOG_LEVEL=info
+      - TZ=${TZ}
+    ports:
+      - "8191:8191"
+    restart: unless-stopped
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

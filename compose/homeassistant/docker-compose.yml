@@ -1,0 +1,19 @@
+# NOTA: reconstruido a partir de la configuración operativa real (ver
+# compose/adguard/docker-compose.yml para la explicación de por qué).
+
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    # host + privileged: para autodescubrir dispositivos por mDNS/SSDP
+    # (Fire TV, Chromecast...) y acceso a hardware (dongle Zigbee).
+    network_mode: host
+    privileged: true
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - /home/vasill/docker/homeassistant/config:/config
+      # Solo lectura: para los sensores command_line de espacio en disco
+      # del volumen de 18TB (Netdata no monitoriza ese punto de montaje).
+      - /mnt/datos:/media/datos:ro
+    restart: unless-stopped

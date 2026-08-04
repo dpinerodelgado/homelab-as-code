@@ -1,0 +1,4 @@
+postgres_password     = ""
+aemet_api_key         = ""
+aemet_municipio_id    = "28079"
+uptime_kuma_push_url  = ""
