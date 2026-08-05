@@ -13,59 +13,60 @@ repositorio*.
 
 ## Arquitectura
 
+Dos diagramas en vez de uno: el primer intento metía todo junto y acababa
+con líneas cruzando el ancho entero del dibujo para conectar cosas que no
+tenían relación directa. Separar "el homelab en sí" de "el pipeline
+gestionado con Terraform" se lee mucho más claro.
+
+### El homelab (18 servicios, docker-compose)
+
 ```mermaid
-flowchart TB
-    subgraph Internet
-        AEMET[AEMET OpenData]
-        ProtonVPN
-        GH[GitHub Actions]
+flowchart LR
+    subgraph Red["Acceso / red"]
+        AdGuard[AdGuard Home - DNS]
+        NPM[Nginx Proxy Manager]
+        Tailscale
     end
 
-    subgraph Homelab["Mini PC (GEEKOM IT12, Ubuntu Server)"]
-        subgraph Red["Acceso / red"]
-            NPM[Nginx Proxy Manager]
-            AdGuard[AdGuard Home - DNS]
-            Tailscale
-        end
-
-        subgraph Media["Media (Docker Compose)"]
-            Jellyfin
-            Sonarr --> Prowlarr
-            Radarr --> Prowlarr
-            Bazarr
-            Tdarr
-            Prowlarr --> FlareSolverr
-            Gluetun -->|VPN| ProtonVPN
-            qBittorrent -->|network_mode: container:gluetun| Gluetun
-            Sonarr --> qBittorrent
-            Radarr --> qBittorrent
-        end
-
-        subgraph Infra["Infraestructura / dominótica"]
-            HomeAssistant[Home Assistant]
-            Vaultwarden
-            Homepage
-            UptimeKuma[Uptime Kuma]
-            Netdata
-            Scrutiny
-        end
-
-        subgraph TF["Gestionado con Terraform"]
-            Postgres[(Postgres)]
-            Ofelia[Ofelia - cron Docker]
-            Metabase
-            Ofelia -->|job-run cada 3h| Pipeline[aemet-pipeline]
-            Pipeline --> Postgres
-            Metabase --> Postgres
-        end
+    subgraph Media["Media"]
+        Jellyfin
+        Bazarr
+        Tdarr
+        Sonarr --> Prowlarr
+        Radarr --> Prowlarr
+        Sonarr --> qBittorrent
+        Radarr --> qBittorrent
+        Prowlarr --> FlareSolverr
+        qBittorrent -->|network_mode: container:gluetun| Gluetun
     end
 
-    Pipeline -->|extract| AEMET
-    GH -->|scheduled-run.yml| Pipeline
+    subgraph Infra["Infraestructura / dominótica"]
+        HomeAssistant[Home Assistant]
+        Vaultwarden
+        Homepage
+        UptimeKuma[Uptime Kuma]
+        Netdata
+        Scrutiny
+    end
+
+    AdGuard -.->|DNS .home| NPM
     NPM --> Jellyfin
     NPM --> HomeAssistant
     NPM --> Vaultwarden
-    AdGuard -.->|DNS .home| NPM
+```
+
+### El pipeline AEMET (el único gestionado con Terraform)
+
+```mermaid
+flowchart LR
+    AEMET[AEMET OpenData] -->|extract| Pipeline[aemet-pipeline]
+    GH[GitHub Actions] -->|scheduled-run.yml, cada 3h, SQLite efímero| Pipeline
+
+    subgraph TF["Gestionado con Terraform"]
+        Ofelia[Ofelia - cron Docker] -->|job-run cada 3h| Pipeline
+        Pipeline --> Postgres[(Postgres)]
+        Metabase --> Postgres
+    end
 ```
 
 ## Los 19 servicios
